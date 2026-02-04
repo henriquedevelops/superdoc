@@ -18,6 +18,7 @@ import type {
   RenderedLineInfo,
 } from '@superdoc/contracts';
 import { applyCellBorders } from './border-utils.js';
+import { applyImageClipPath } from '../utils/image-clip-path.js';
 import type { FragmentRenderContext, BlockLookup } from '../renderer.js';
 import { applyParagraphBorderStyles, applyParagraphShadingStyles } from '../renderer.js';
 import { applySquareWrapExclusionsToLines } from '../utils/anchor-helpers';
@@ -775,6 +776,9 @@ export const renderTableCell = (deps: TableCellRenderDependencies): TableCellRen
         imageWrapper.style.height = `${blockMeasure.height}px`;
         imageWrapper.style.maxWidth = '100%';
         imageWrapper.style.boxSizing = 'border-box';
+        if ((block as ImageBlock).attrs?.clipPath) {
+          imageWrapper.style.overflow = 'hidden';
+        }
         applySdtDataset(imageWrapper, (block as ImageBlock).attrs?.sdt);
 
         const imgEl = doc.createElement('img');
@@ -790,6 +794,7 @@ export const renderTableCell = (deps: TableCellRenderDependencies): TableCellRen
         if (block.objectFit === 'cover') {
           imgEl.style.objectPosition = 'left top';
         }
+        applyImageClipPath(imgEl, block.attrs?.clipPath);
         imgEl.style.display = 'block';
 
         imageWrapper.appendChild(imgEl);
@@ -833,6 +838,7 @@ export const renderTableCell = (deps: TableCellRenderDependencies): TableCellRen
           if (block.objectFit === 'cover') {
             img.style.objectPosition = 'left top';
           }
+          applyImageClipPath(img, block.attrs?.clipPath);
           drawingInner.appendChild(img);
         } else if (renderDrawingContent) {
           // Use the callback for other drawing types (vectorShape, shapeGroup, etc.)
@@ -1095,6 +1101,9 @@ export const renderTableCell = (deps: TableCellRenderDependencies): TableCellRen
         imageWrapper.style.maxWidth = '100%';
         imageWrapper.style.boxSizing = 'border-box';
         imageWrapper.style.zIndex = String(zIndex);
+        if (anchoredBlock.attrs?.clipPath) {
+          imageWrapper.style.overflow = 'hidden';
+        }
         applySdtDataset(imageWrapper, anchoredBlock.attrs?.sdt);
 
         const imgEl = doc.createElement('img');
@@ -1109,6 +1118,7 @@ export const renderTableCell = (deps: TableCellRenderDependencies): TableCellRen
         if (anchoredBlock.objectFit === 'cover') {
           imgEl.style.objectPosition = 'left top';
         }
+        applyImageClipPath(imgEl, anchoredBlock.attrs?.clipPath);
         imgEl.style.display = 'block';
         imageWrapper.appendChild(imgEl);
         content.appendChild(imageWrapper);
@@ -1144,6 +1154,7 @@ export const renderTableCell = (deps: TableCellRenderDependencies): TableCellRen
           if (anchoredBlock.objectFit === 'cover') {
             img.style.objectPosition = 'left top';
           }
+          applyImageClipPath(img, anchoredBlock.attrs?.clipPath);
           drawingInner.appendChild(img);
         } else if (renderDrawingContent) {
           const drawingContent = renderDrawingContent(anchoredBlock as DrawingBlock);
