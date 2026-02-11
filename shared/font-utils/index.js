@@ -190,7 +190,15 @@ export function mapWordFamilyFallback(wordFamily) {
  */
 export function toCssFontFamily(fontName, options = {}) {
   if (!fontName || typeof fontName !== 'string') return fontName;
-  const trimmed = fontName.trim();
+  let trimmed = fontName.trim();
+  // replace semicolon font fallback separators
+  if (trimmed.includes(';')) {
+    trimmed = trimmed
+      .split(';')
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .join(', ');
+  }
   if (!trimmed || trimmed.includes(',')) return trimmed;
 
   const { fallback, wordFamily } = options;
